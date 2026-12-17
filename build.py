@@ -128,6 +128,10 @@ def generate(source):
     descriptor = (source / "descriptor.mod").read_text(encoding="utf-8-sig")
     if 'name="RUI:Character Unofficial"' not in descriptor:
         raise ValueError(f"Not a RUI:Character Unofficial installation: {source}")
+    version = re.search(r'^\s*version\s*=\s*"([^"\r\n]+)"', descriptor, re.MULTILINE)
+    if not version:
+        raise ValueError(f"Missing RUI version in {source / 'descriptor.mod'}")
+    header = STAMP + f"# RUI:Character Unofficial {version[1]} (3239002020). Original RUI by @アステリオス.\n"
 
     def read(path):
         return (source / "gui" / path).read_text(encoding="utf-8-sig")
@@ -141,7 +145,8 @@ def generate(source):
     for path, content in overrides.items():
         if re.search(r'datamodel\s*=\s*"\[CharacterWindow.Get(?:Children|Siblings|SecondarySpouses|Concubines)\]"', content):
             raise ValueError(f"Unbounded family binding in {path}")
-    return {ROOT / "gui" / path: STAMP + body for path, body in overrides.items()}
+    return {ROOT / "gui" / path: header + re.sub(r"[ \t]+$", "", body, flags=re.MULTILINE)
+            for path, body in overrides.items()}
 
 
 def launcher_file(mod_dir):
@@ -166,7 +171,8 @@ def main():
         changes = []
         for path, contents in files.items():
             current = path.read_text(encoding="utf-8-sig") if path.exists() else None
-            if current == contents:
+            # The launcher may drop the final newline after reading a local mod.
+            if current == contents or (path.suffix == ".mod" and current == contents.removesuffix("\n")):
                 continue
             if path.is_symlink() or (current is not None and
                                      (path.suffix != ".gui" or not current.startswith(STAMP))):

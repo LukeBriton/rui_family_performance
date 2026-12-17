@@ -6,7 +6,11 @@ This local patch for [RUI:Character Unofficial](https://steamcommunity.com/share
 
 ## Enable and use
 
-Once built, add **RUI - Large Family Performance** to your launcher playset **below RUI:Character Unofficial** and restart the game. For a fresh Git clone, build the patch first.
+**The repository includes all four GUI overrides generated from RUI:Character Unofficial 20.0 (Steam Workshop 3239002020).** With that version installed and enabled, you can install a fresh clone without running Python.
+
+For a first manual installation, name the repository folder `rui_family_performance` and place it under `Paradox Interactive/Crusader Kings III/mod/` in Documents. Copy its `descriptor.mod` into the parent `mod` directory as `rui_family_performance.mod` and append `path="mod/rui_family_performance"` on a new line in the copy. Skip this step if you already used the installer.
+
+Add **RUI - Large Family Performance** to your launcher playset **below RUI:Character Unofficial** and restart the game.
 
 | Location | Default previews |
 | --- | --- |
@@ -24,20 +28,19 @@ RUI 20.0 binds full rosters to lists inside scrolling areas. The sidebar's `maxv
 
 The patch uses `DataModelFirst` and `DataModelSkipFirst` to limit the rows passed to each list. Inactive expanded family lists and the unused detailed or compact layout receive zero rows. For a character with 1,000 children, the Politics child preview receives at most three rows. That bound applies to list entries. The engine may still compute the full roster and its count. The patch leaves characters, family rules, saves and the map renderer untouched.
 
-## Build from source
+## Rebuild after updating RUI
 
 Use Python 3.10 or later with the standard library. Run PowerShell in the repository folder. By default the build reads the neighbouring `3239002020` directory. Set `$rui` to the installed RUI folder if it lives elsewhere.
 
 ```powershell
 $rui = '..\3239002020'
-$mods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Paradox Interactive\Crusader Kings III\mod'
-python build.py --rui $rui --install $mods
-python build.py --rui $rui --check --install $mods
+python build.py --rui $rui
+python build.py --rui $rui --check
 $env:RUI_PATH = $rui
 python -m unittest -v
 ```
 
-The generator reads the installed RUI files and writes four matching overrides. Git tracks the patch source. Generated copies stay local. The `--install` option also writes a `rui_family_performance.mod` file pointing to the repository and leaves playsets unchanged. The `--check` option only verifies files.
+The generator updates the four files below and records the version from RUI's `descriptor.mod` in each header. Git tracks both the patch source and the generated files. The `--check` option only verifies files. For a first installation, you can append `--install "path to the CK3 mod directory"` to the build command to create a `rui_family_performance.mod` file pointing to the repository. Playsets stay unchanged.
 
 - `gui/00_tabs/sections/RUI_Ch_family_section.gui`
 - `gui/00_tabs/RUI_Ch_family_tab.gui`
@@ -53,6 +56,6 @@ Other mods overriding these files require merging. Rebuild after updating RUI. I
 3. Time the first open separately from repeat opens. Switch between Politics, Family and Relationships. Record frame times while panning along the same route with the window open. Repeat each test several times.
 4. Check range selection, filtering and portrait clicks. If the preview switch is missing, check load order and search the CK3 user folder's `logs/error.log` for `rfp_`, `RFP_` and the filenames above.
 
-Offline tests exercise the generated binding expressions with simulated rosters and check GUI braces and bilingual localization keys. In-game measurements are still needed. No frame-time or speedup figures are available.
+A player confirmed that the RUI 20.0 build works in-game. No frame-time or speedup figures are available. Offline tests exercise the generated binding expressions with simulated rosters and check GUI braces and bilingual localization keys.
 
-Thanks to [original RUI creator @アステリオス](https://steamcommunity.com/sharedfiles/filedetails/?id=2838140104) and the maintainers of RUI:Character Unofficial. The layout and icons come from your local RUI installation.
+Thanks to [original RUI creator @アステリオス](https://steamcommunity.com/sharedfiles/filedetails/?id=2838140104) and the maintainers of RUI:Character Unofficial. The four bundled GUI files adapt RUI:Character Unofficial 20.0. Your installed copy of RUI supplies the icons.
