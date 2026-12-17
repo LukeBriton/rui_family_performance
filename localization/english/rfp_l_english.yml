@@ -1,0 +1,9 @@
+﻿l_english:
+ rfp_first: "First"
+ rfp_last: "Last"
+ rfp_all: "All"
+ rfp_range_tt: "Filters apply after selecting a range in the original order. If the list looks empty, switch ranges or choose All."
+ rfp_all_tt: "Apply filters to the entire list. Large families may cause a pause. Closing the list restores the default range."
+ rfp_spouses_tt: "Open the secondary spouses list"
+ rfp_hide_tt: "Hide family list previews in Politics, Family and the sidebar. Click a heading to open its list."
+ rfp_show_tt: "Restore family list previews in Politics, Family and the sidebar."

@@ -1,0 +1,48 @@
+﻿# The character window sets RUI_Ch_tabs on show and clears it on hide.
+macro = {
+	description = "Hide only family list previews, leaving all headings and expanded lists available."
+	definition = "RFP_Hide"
+	replace_with = "VariableSystem.Exists( 'rfp_hide_previews' )"
+}
+
+macro = {
+	description = "Use the same preview count for the list, ellipsis and spouse overflow button."
+	definition = "RFP_Cap(Limit)"
+	replace_with = "Select_int32( RFP_Hide, '(int32)0', Limit )"
+}
+
+macro = {
+	description = "Do not feed preview rows to inactive RUI views."
+	definition = "RFP_Preview(Roster,Active,Limit)"
+	replace_with = "DataModelFirst( Roster, Select_int32( And( VariableSystem.Exists( 'RUI_Ch_tabs' ), Active ), RFP_Cap( Limit ), '(int32)0' ) )"
+}
+
+macro = {
+	description = "Mark truncated previews without changing the total in the heading."
+	definition = "RFP_More(Roster,Limit)"
+	replace_with = "Select_CString( GreaterThan_int32( GetDataModelSize( Roster ), RFP_Cap( Limit ) ), ' …', '' )"
+}
+
+macro = {
+	description = "Number of rows in either end of a long expanded list."
+	definition = "RFP_Limit"
+	replace_with = "'(int32)24'"
+}
+
+macro = {
+	description = "Skip to the final group without going below zero for short lists."
+	definition = "RFP_Offset(Roster)"
+	replace_with = "Select_int32( VariableSystem.HasValue( 'rfp_range', 'last' ), Max_int32( '(int32)0', Subtract_int32( GetDataModelSize( Roster ), RFP_Limit ) ), '(int32)0' )"
+}
+
+macro = {
+	description = "Full roster only on explicit request. Filters still apply to the selected range."
+	definition = "RFP_Count(Roster)"
+	replace_with = "Select_int32( VariableSystem.HasValue( 'rfp_range', 'all' ), GetDataModelSize( Roster ), RFP_Limit )"
+}
+
+macro = {
+	description = "Only the selected family list and the selected row format get any rows."
+	definition = "RFP_List(Roster,Kind,FormatActive)"
+	replace_with = "DataModelFirst( DataModelSkipFirst( Roster, RFP_Offset( Roster ) ), Select_int32( And( And( CharacterWindow.IsTabShown( 'relations' ), VariableSystem.HasValue( 'RUI_Ch_expanded', Kind ) ), FormatActive ), RFP_Count( Roster ), '(int32)0' ) )"
+}

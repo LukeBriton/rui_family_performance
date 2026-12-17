@@ -1,0 +1,61 @@
+﻿types CharacterWindow
+{
+	type rfp_toggle_previews = button_normal {
+		name = "rfp_toggle_previews"
+		size = { 20 20 }
+		onclick = "[GetVariableSystem.Toggle( 'rfp_hide_previews' )]"
+
+		button_icon_highlight = {
+			visible = "[Not( RFP_Hide )]"
+			size = { 20 20 }
+			texture = "gfx/interface/icons/flat_icons/RNUI_hide_items.dds"
+			tooltip = "rfp_hide_tt"
+		}
+		button_icon_highlight = {
+			visible = "[RFP_Hide]"
+			size = { 20 20 }
+			texture = "gfx/interface/icons/flat_icons/RNUI_show_items.dds"
+			tooltip = "rfp_show_tt"
+		}
+	}
+
+	type rfp_range_buttons = hbox {
+		layoutpolicy_horizontal = expanding
+		spacing = 4
+		margin_bottom = 3
+
+		expand = {}
+		button_standard = {
+			size = { 140 28 }
+			raw_text = "[Localize( 'rfp_first' )] [IntToString( RFP_Limit )]"
+			down = "[Not( VariableSystem.Exists( 'rfp_range' ) )]"
+			onclick = "[VariableSystem.Clear( 'rfp_range' )]"
+			tooltip = "rfp_range_tt"
+		}
+		button_standard = {
+			size = { 140 28 }
+			raw_text = "[Localize( 'rfp_last' )] [IntToString( RFP_Limit )]"
+			down = "[VariableSystem.HasValue( 'rfp_range', 'last' )]"
+			onclick = "[VariableSystem.Set( 'rfp_range', 'last' )]"
+			tooltip = "rfp_range_tt"
+		}
+		button_standard = {
+			size = { 140 28 }
+			text = "rfp_all"
+			down = "[VariableSystem.HasValue( 'rfp_range', 'all' )]"
+			onclick = "[VariableSystem.Set( 'rfp_range', 'all' )]"
+			tooltip = "rfp_all_tt"
+		}
+		expand = {}
+	}
+
+	type rfp_more_spouses = button_standard {
+		size = { 112 28 }
+		visible = "[And( RUI_Ch_OBFS_macro_15, GreaterThan_int32( GetDataModelSize( CharacterWindow.GetSecondarySpouses ), RFP_Cap( '(int32)3' ) ) )]"
+		raw_text = "[GetNumberAbove_int32( GetDataModelSize( CharacterWindow.GetSecondarySpouses ), RFP_Cap( '(int32)3' ) )|=]"
+		onclick = "[CharacterWindow.SetTab( 'relations' )]"
+		onclick = "[VariableSystem.Clear( 'RUI_Ch_keep_tab' )]"
+		onclick = "[VariableSystem.Set( 'RUI_Ch_expanded', 'spouses' )]"
+		tooltip = "rfp_spouses_tt"
+	}
+}
